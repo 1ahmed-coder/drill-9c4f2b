@@ -59,7 +59,7 @@ function lesson(l){cur=l;answered=0;right=0;sub.textContent=l;
     const fb=qe.querySelector('.fb');fb.classList.add('show');
     const btn=(q.bands&&q.bands.length)?`<button class="pgbtn" type="button">Open page ${q.page}</button>`:'';
     fb.innerHTML='<b>'+(j===q.answer?'Correct.':'Answer: '+'ABCD'[q.answer]+')')+'</b> '+(q.why||'')+
-      (q.quote?`<div class="qrow"><div class="quote">\u201c${q.quote}\u201d</div>${btn}</div>`:'<div class="quote">no verified passage yet</div>');
+      (q.quote?`<div class="qrow">${btn}</div>`:'<div class="quote">no verified passage yet</div>');
     const pb=fb.querySelector('.pgbtn'); if(pb) pb.onclick=()=>openPage(qe,q);
     document.getElementById('sc').textContent=right+' / '+answered+' answered ('+byL[l].length+' in lesson)';});
  });}
@@ -74,7 +74,7 @@ function openPage(qe,q){
   const el=document.createElement('div');
   el.className='pgpanel';
   el.innerHTML='<div class="pgwrap"><div class="pgbar"><span class="t">Handout page '+q.page+'</span>'+
-    '<button class="pz" type="button">Zoom to quote</button>'+
+    '<button class="pz" type="button">Zoom in</button>'+
     '<button class="pc" type="button">Back</button></div>'+
     '<div class="pgbox"><div class="pginner">'+
     '<img alt="Handout page '+q.page+'" src="'+P.src+'" width="'+P.w+'" height="'+P.h+'">'+bands+'</div><div class="pgtail"></div></div>'+
@@ -97,7 +97,7 @@ function openPage(qe,q){
     zoomed=z;
     inner.style.width=z?Math.round(z*100)+'%':'100%';
     if(tail)tail.style.height=z?Math.round(box.clientHeight*0.62)+'px':'0';
-    pz.textContent=z?'Whole page':'Zoom to quote';
+    pz.textContent=z?'Whole page':'Zoom in';
     center();
   }
   pz.onclick=function(){setZoom(zoomed?0:2.2)};
