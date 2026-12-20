@@ -32,6 +32,7 @@ h1{font-size:20px;margin:8px 0 2px}.sub{color:var(--dim);font-size:13px;margin-b
 .pginner{position:relative;width:100%}
 
 .pginner img{display:block;width:100%;height:auto}
+.pgtail{height:0}
 .band{position:absolute;background:rgba(255,178,44,.45);mix-blend-mode:multiply;border-radius:2px;pointer-events:none}
 .pgnote{font-size:11.5px;color:var(--dim);padding:6px 10px;border-top:1px solid #2a3145}
 </style>
@@ -76,28 +77,32 @@ function openPage(qe,q){
     '<button class="pz" type="button">Zoom to quote</button>'+
     '<button class="pc" type="button">Back</button></div>'+
     '<div class="pgbox"><div class="pginner">'+
-    '<img alt="Handout page '+q.page+'" src="'+P.src+'" width="'+P.w+'" height="'+P.h+'">'+bands+'</div></div>'+
+    '<img alt="Handout page '+q.page+'" src="'+P.src+'" width="'+P.w+'" height="'+P.h+'">'+bands+'</div><div class="pgtail"></div></div>'+
     '<div class="pgnote">Page '+q.page+' of the handout — the quoted lines are marked. Tap the page to zoom.</div></div>';
   qe.appendChild(el);
-  const box=el.querySelector('.pgbox'),inner=el.querySelector('.pginner'),img=el.querySelector('img'),pz=el.querySelector('.pz');
+  const box=el.querySelector('.pgbox'),inner=el.querySelector('.pginner'),img=el.querySelector('img'),pz=el.querySelector('.pz'),tail=el.querySelector('.pgtail');
   const bandsEl=[].slice.call(el.querySelectorAll('.band'));
   let zoomed=false;
   function center(){
     if(!zoomed||!bandsEl.length){box.scrollTop=0;box.scrollLeft=0;return;}
+    const ir=inner.getBoundingClientRect();
     let l=1e9,t=1e9,r=-1e9,b=-1e9;
-    bandsEl.forEach(function(e){l=Math.min(l,e.offsetLeft);t=Math.min(t,e.offsetTop);
-      r=Math.max(r,e.offsetLeft+e.offsetWidth);b=Math.max(b,e.offsetTop+e.offsetHeight);});
-    box.scrollLeft=Math.max(0,(l+r)/2-box.clientWidth/2);
-    box.scrollTop=Math.max(0,(t+b)/2-box.clientHeight/2);
+    bandsEl.forEach(function(e){const q=e.getBoundingClientRect();
+      l=Math.min(l,q.left-ir.left);t=Math.min(t,q.top-ir.top);
+      r=Math.max(r,q.right-ir.left);b=Math.max(b,q.bottom-ir.top);});
+    box.scrollLeft=Math.max(0,l-4);
+    box.scrollTop=Math.max(0,(t+b)/2-box.clientHeight*0.42);
   }
   function setZoom(z){
     zoomed=z;
     inner.style.width=z?Math.round(z*100)+'%':'100%';
+    if(tail)tail.style.height=z?Math.round(box.clientHeight*0.62)+'px':'0';
     pz.textContent=z?'Whole page':'Zoom to quote';
     center();
   }
   pz.onclick=function(){setZoom(zoomed?0:2.2)};
   el.querySelector('.pc').onclick=function(){el.remove();qe.scrollIntoView({block:'center'});};
+  img.addEventListener('load',function(){if(zoomed)center();});
   img.onclick=function(){setZoom(zoomed?0:2.2)};
   if(img.complete) center(); else img.onload=center;
   setTimeout(center,50);
